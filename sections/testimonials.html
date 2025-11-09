@@ -1,0 +1,258 @@
+{{snippet "stylesheet" href=(asset_url "section-testimonials.css")}}
+{{snippet "stylesheet" href=(asset_url "lib-splide.min.css")}}
+<script src="{{asset_url 'lib-splide.min.js'}}" defer></script>
+<script src="{{asset_url 'section-testimonials.js'}}" defer></script>
+{{#if request.design_mode}}
+  <script src="{{asset_url 'theme-editor.js'}}" defer="defer"></script>
+{{/if}}
+
+<testimonials-component
+  class="testimonials-wrapper section page-width text-center color-scheme-{{section.settings.color_scheme}}"
+>
+  <h4>{{section.settings.title}}</h4>
+
+  <div class="splide">
+
+    <div class="testimonials-slider splide__track">
+      <ul id="Slider-testimonials" class="splide__list">
+        {{#each section.blocks}}
+          <li id="Slide-{{id}}" class="testimonials-slider__slide splide__slide" {{{shopline_attributes}}}>
+            <div
+              class="testimonials-slider__slide__image
+                testimonials-slider__slide__image-{{../section.settings.picture_radius}}"
+            >
+              {{#if settings.avatar}}
+                {{snippet "image" data=settings.avatar class="image-position-center round"}}
+              {{else}}
+                {{placeholder_svg_tag "image" "placeholder"}}
+              {{/if}}
+            </div>
+
+            {{#if settings.star_num "!=" "hidden"}}
+              <div class="testimonials-slider__slide__stars">
+                {{snippet "icon-star" color=../section.settings.star_color}}
+                {{snippet "icon-star" color=../section.settings.star_color}}
+                {{snippet "icon-star" color=../section.settings.star_color}}
+                {{snippet "icon-star" color=../section.settings.star_color}}
+                {{#if settings.star_num "==" "4.5"}}
+                  {{snippet "icon-star" type="half" color=../section.settings.star_color}}
+                {{/if}}
+                {{#if settings.star_num "==" "5"}}
+                  {{snippet "icon-star" color=../section.settings.star_color}}
+                {{/if}}
+              </div>
+            {{/if}}
+
+            <div
+              class="testimonials-slider__slide__description body3 testimonials-text__{{../section.settings.text_size}}"
+            >
+              <div>
+                {{{settings.description}}}
+              </div>
+            </div>
+            <div class="testimonials-slider__slide__author body4 testimonials-text__{{../section.settings.text_size}}">
+              <div>
+                {{settings.author}}
+              </div>
+            </div>
+          </li>
+        {{/each}}
+      </ul>
+
+      <div class="testimonials-pagination splide__arrows">
+        <button class="splide__arrow splide__arrow--prev" name="previous" data-step="3">{{snippet
+            "icon-arrow"
+          }}</button>
+
+        <div class="body4 testimonials-pagination-label display-flex-desktop display-none"><span
+            class="testimonials-pagination-current-desktop"
+          >1</span>/<span class="">{{ceil (divide (length section.blocks) 3)}}</span></div>
+
+        <div class="body4 testimonials-pagination-label display-flex display-none-desktop"><span
+            class="testimonials-pagination-current-mb"
+          >1</span>/<span class="">{{length section.blocks}}</span></div>
+
+        <button class="splide__arrow splide__arrow--next" name="next" data-step="3">{{snippet "icon-arrow"}}</button>
+      </div>
+    </div>
+  </div>
+
+</testimonials-component>
+
+{{#schema}}
+{
+  "name": "t:sections.testimonials.name",
+  "max_blocks": 20,
+  "blocks": [
+    {
+      "type": "testimonial",
+      "icon": "normal",
+      "name": "t:sections.testimonials.blocks.testimonial.name",
+      "settings": [
+        {
+          "id": "avatar",
+          "type": "image_picker",
+          "label": "t:sections.testimonials.blocks.testimonial.settings.avatar.label"
+        },
+        {
+          "id": "star_num",
+          "type": "select",
+          "label": "t:sections.testimonials.blocks.testimonial.settings.star_num.label",
+          "default": "4.5",
+          "options": [
+            {
+              "label": "t:sections.testimonials.blocks.testimonial.settings.star_num.options__0.label",
+              "value": "hidden"
+            },
+            {
+              "label": "t:sections.testimonials.blocks.testimonial.settings.star_num.options__1.label",
+              "value": "4"
+            },
+            {
+              "label": "t:sections.testimonials.blocks.testimonial.settings.star_num.options__2.label",
+              "value": "4.5"
+            },
+            {
+              "label": "t:sections.testimonials.blocks.testimonial.settings.star_num.options__3.label",
+              "value": "5"
+            }
+          ]
+        },
+        {
+          "id": "description",
+          "type": "richtext",
+          "label": "t:sections.testimonials.blocks.testimonial.settings.description.label",
+          "default": "Add customer reviews and testimonials to showcase your store's happy customers."
+        },
+        {
+          "id": "author",
+          "type": "text",
+          "label": "t:sections.testimonials.blocks.testimonial.settings.author.label",
+          "default": "Author's name"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "title",
+      "type": "text",
+      "label": "t:sections.testimonials.settings.title.label",
+      "default": "Testimonials"
+    },
+    {
+      "id": "picture_radius",
+      "type": "select",
+      "label": "t:sections.testimonials.settings.picture_radius.label",
+      "default": "rounded",
+      "options": [
+        {
+          "label": "t:sections.testimonials.settings.picture_radius.options__0.label",
+          "value": "natural"
+        },
+        {
+          "label": "t:sections.testimonials.settings.picture_radius.options__1.label",
+          "value": "rounded"
+        },
+        {
+          "label": "t:sections.testimonials.settings.picture_radius.options__2.label",
+          "value": "rounded-rect"
+        }
+      ]
+    },
+    {
+      "id": "text_size",
+      "type": "select",
+      "label": "t:sections.testimonials.settings.text_size.label",
+      "default": "small",
+      "options": [
+        {
+          "label": "t:sections.testimonials.settings.text_size.options__0.label",
+          "value": "small"
+        },
+        {
+          "label": "t:sections.testimonials.settings.text_size.options__1.label",
+          "value": "medium"
+        },
+        {
+          "label": "t:sections.testimonials.settings.text_size.options__2.label",
+          "value": "large"
+        }
+      ]
+    },
+    {
+      "id": "star_color",
+      "type": "color",
+      "label": "t:sections.testimonials.settings.star_color.label",
+      "default": "#000000"
+    },
+    {
+      "id": "color_scheme",
+      "type": "select",
+      "label": "t:sections.testimonials.settings.color_scheme.label",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "t:sections.testimonials.settings.color_scheme.options__0.label"
+        },
+        {
+          "value": "1",
+          "label": "t:sections.testimonials.settings.color_scheme.options__1.label"
+        },
+        {
+          "value": "2",
+          "label": "t:sections.testimonials.settings.color_scheme.options__2.label"
+        },
+        {
+          "value": "3",
+          "label": "t:sections.testimonials.settings.color_scheme.options__3.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "category_index": 7,
+      "category": "t:sections.testimonials.presets.presets__0.category",
+      "name": "t:sections.testimonials.presets.presets__0.name",
+      "settings": {
+        "title": "Testimonials",
+        "picture_radius": "rounded",
+        "text_size": "small",
+        "star_color": "#000000",
+        "color_scheme": ""
+      },
+      "blocks": [
+        {
+          "type": "testimonial",
+          "settings": {
+            "avatar": {},
+            "star_num": "4.5",
+            "description": "Add customer reviews and testimonials to showcase your store's happy customers.",
+            "author": "Author's name"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "avatar": {},
+            "star_num": "4.5",
+            "description": "Add customer reviews and testimonials to showcase your store's happy customers.",
+            "author": "Author's name"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "avatar": {},
+            "star_num": "4.5",
+            "description": "Add customer reviews and testimonials to showcase your store's happy customers.",
+            "author": "Author's name"
+          }
+        }
+      ]
+    }
+  ]
+}
+{{/schema}}

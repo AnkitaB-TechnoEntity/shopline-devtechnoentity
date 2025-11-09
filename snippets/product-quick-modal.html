@@ -1,0 +1,20 @@
+{{assign "custom_tag" (default custom_tag "product-quick-view-modal")}}
+
+<{{custom_tag}}
+  id="{{id}}"
+  data-product-url="{{product_data.url}}"
+  data-variant-size="{{size product_data.variants}}"
+  data-first-variant-id="{{product_data.selected_or_first_available_variant.id}}"
+>
+  <details class="product-quick-modal">
+    <summary></summary>
+    <div class="modal__overlay"></div>
+    <div class="modal__content product-quick-modal__main">
+      <button class="product-quick-modal__close-btn" type="button" name="close">
+        {{snippet "icon-close"}}
+      </button>
+
+      <div class="product-quick-modal__content"></div>
+    </div>
+  </details>
+</{{custom_tag}}>

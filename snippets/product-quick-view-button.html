@@ -1,0 +1,17 @@
+
+
+<div class="product-quick-view-button">
+  <modal-opener class="{{classes}} {{button_classes}}" data-modal="#{{id}}">
+    <button class="quick-modal__opener quick-modal__opener--button button button--secondary button--full-width">
+      <span>{{t "products.product_list.quick_shop"}}</span>
+      {{snippet "loading-overlay-spinner"}}
+    </button>
+  </modal-opener>
+
+  <modal-opener class="{{classes}} {{icon_classes}}" data-modal="#{{id}}">
+    <button class="quick-modal__opener quick-modal__opener--icon">
+      <i class="loading-hidden">{{snippet "icon-quick-view"}}</i>
+      {{snippet "loading-overlay-spinner"}}
+    </button>
+  </modal-opener>
+</div>

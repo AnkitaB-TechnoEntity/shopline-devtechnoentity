@@ -1,0 +1,238 @@
+{{snippet "stylesheet" href=(asset_url "section-main-list-collections.css")}}
+{{snippet "stylesheet" href=(asset_url "component-card.css")}}
+{{snippet "stylesheet" href=(asset_url "snippet-collection-card.css")}}
+
+{{assign "mobile_cols" section.settings.m_cols}}
+{{assign "pc_cols" section.settings.pc_cols}}
+{{assign "collection_image_ratio" section.settings.collection_image_ratio}}
+{{assign "collection_fill_type" section.settings.collection_fill_type}}
+{{assign "modulo_result" (modulo 28 section.settings.pc_cols)}}
+{{assign "display_type" section.settings.display_type}}
+{{assign "paginate_by" 30}}
+{{#if modulo_result "==" 0}}
+  {{assign "paginate_by" 28}}
+{{/if}}
+
+{{#capture "wrapper_class"}}main-list-collections__container grid grid-cols-{{pc_cols}}-desktop grid-cols-{{mobile_cols}} text-center{{/capture}}
+
+<div class="page-width main-list-collections">
+  {{snippet "breadcrumb" class="text-center"}}
+  <h2 class="main-list-collections__title title-wrapper text-center title4">
+    {{t "products.collection.collection"}}
+  </h2>
+  {{#if display_type "===" "designated"}}
+    <div class="{{wrapper_class}}">
+      {{#with this as |global|}}
+        {{#each section.block_order as |blockId|}}
+          {{#with (lookup ../section.blocks blockId)}}
+            {{assign "card_collection" this.settings.category_id}}
+            {{snippet
+              "collection-card"
+              card_collection=card_collection
+              title=name
+              ratio=../collection_image_ratio
+              fill_type=../collection_fill_type
+              lazy_load=(if @index ">" 2)
+              desktop_grid_cols=../section.settings.pc_cols
+              mobile_grid_cols=../section.settings.m_cols
+              image_shape=../section.settings.collection_grid_shape
+              shopline_attributes=shopline_attributes
+            }}
+          {{/with}}
+        {{/each}}
+      {{/with}}
+    </div>
+  {{else}}
+    {{#paginate collections by=paginate_by sort=section.settings.sort}}
+      <div class="{{wrapper_class}}">
+        {{#each collections as |card_collection|}}
+          {{snippet
+            "collection-card"
+            card_collection=card_collection
+            title=name
+            ratio=../collection_image_ratio
+            fill_type=../collection_fill_type
+            lazy_load=(if @index ">" 2)
+            desktop_grid_cols=../section.settings.pc_cols
+            mobile_grid_cols=../section.settings.m_cols
+            image_shape=../section.settings.collection_grid_shape
+          }}
+        {{/each}}
+      </div>
+
+      <div class="main-list-collections__pagination">
+        {{#if paginate.pages ">" 1}}
+          {{snippet "pagination" paginate=paginate anchor=""}}
+        {{/if}}
+      </div>
+    {{/paginate}}
+  {{/if}}
+</div>
+{{#schema}}
+{
+  "name": "t:sections.main-list-collections.name",
+  "settings": [
+    {
+      "type": "select",
+      "id": "sort",
+      "options": [
+        {
+          "value": "title_asc",
+          "label": "t:sections.main-list-collections.settings.sort.options__0.label"
+        },
+        {
+          "value": "title_desc",
+          "label": "t:sections.main-list-collections.settings.sort.options__1.label"
+        },
+        {
+          "value": "create_time_desc",
+          "label": "t:sections.main-list-collections.settings.sort.options__2.label"
+        },
+        {
+          "value": "create_time_asc",
+          "label": "t:sections.main-list-collections.settings.sort.options__3.label"
+        },
+        {
+          "value": "product_num_desc",
+          "label": "t:sections.main-list-collections.settings.sort.options__4.label"
+        },
+        {
+          "value": "product_num_asc",
+          "label": "t:sections.main-list-collections.settings.sort.options__5.label"
+        }
+      ],
+      "default": "title_asc",
+      "label": "t:sections.main-list-collections.settings.sort.label",
+      "info": "t:sections.main-list-collections.settings.sort.info"
+    },
+    {
+      "id": "collection_image_ratio",
+      "type": "select",
+      "label": "t:sections.main-list-collections.settings.collection_image_ratio.label",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:sections.main-list-collections.settings.collection_image_ratio.options__0.label"
+        },
+        {
+          "value": "100",
+          "label": "t:sections.main-list-collections.settings.collection_image_ratio.options__1.label"
+        },
+        {
+          "value": "75",
+          "label": "t:sections.main-list-collections.settings.collection_image_ratio.options__2.label"
+        },
+        {
+          "value": "150",
+          "label": "t:sections.main-list-collections.settings.collection_image_ratio.options__3.label"
+        }
+      ],
+      "default": "100"
+    },
+    {
+      "id": "collection_grid_shape",
+      "type": "select",
+      "label": "t:sections.main-list-collections.settings.collection_grid_shape.label",
+      "options": [
+        {
+          "value": "round",
+          "label": "t:sections.main-list-collections.settings.collection_grid_shape.options__0.label"
+        },
+        {
+          "value": "square",
+          "label": "t:sections.main-list-collections.settings.collection_grid_shape.options__1.label"
+        }
+      ],
+      "default": "square"
+    },
+    {
+      "id": "collection_fill_type",
+      "type": "select",
+      "label": "t:sections.main-list-collections.settings.collection_fill_type.label",
+      "options": [
+        {
+          "value": "contain",
+          "label": "t:sections.main-list-collections.settings.collection_fill_type.options__0.label"
+        },
+        {
+          "value": "cover",
+          "label": "t:sections.main-list-collections.settings.collection_fill_type.options__1.label"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "id": "pc_cols",
+      "type": "range",
+      "label": "t:sections.main-list-collections.settings.pc_cols.label",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "id": "m_cols",
+      "type": "select",
+      "label": "t:sections.main-list-collections.settings.m_cols.label",
+      "options": [
+        {
+          "value": 1,
+          "label": "t:sections.main-list-collections.settings.m_cols.options__0.label"
+        },
+        {
+          "value": 2,
+          "label": "t:sections.main-list-collections.settings.m_cols.options__1.label"
+        },
+        {
+          "value": 3,
+          "label": "t:sections.main-list-collections.settings.m_cols.options__2.label"
+        }
+      ],
+      "default": 1
+    },
+    {
+      "type": "select",
+      "id": "display_type",
+      "label": "t:sections.main-list-collections.settings.display_type.label",
+      "info": "t:sections.main-list-collections.settings.display_type.info",
+      "options": [
+        {
+          "value": "all",
+          "label": "t:sections.main-list-collections.settings.display_type.options__0.label"
+        },
+        {
+          "value": "designated",
+          "label": "t:sections.main-list-collections.settings.display_type.options__1.label"
+        }
+      ],
+      "default": "all"
+    }
+  ],
+  "block_info": "t:sections.main-list-collections.block_info",
+  "blocks": [
+    {
+      "type": "collection",
+      "icon": "productCategories",
+      "name": "t:sections.main-list-collections.blocks.collection.name",
+      "settings": [
+        {
+          "type": "collection_picker",
+          "id": "category_id",
+          "label": "t:sections.main-list-collections.blocks.collection.settings.category_id.label"
+        }
+      ]
+    }
+  ],
+  "default": {
+    "settings": {
+      "sort": "title_asc",
+      "collection_image_ratio": "100",
+      "collection_grid_shape": "square",
+      "collection_fill_type": "cover",
+      "pc_cols": 3,
+      "m_cols": 1,
+      "display_type": "all"
+    }
+  }
+}
+{{/schema}}

@@ -1,0 +1,72 @@
+
+
+
+{{assign "default_selected_variant" (default section.settings.default_selected_variant true)}}
+{{assign "is_selected_variant" product.selected_variant}}
+
+{{assign "featured_media" ""}}
+{{#if (or default_selected_variant is_selected_variant)}}
+  {{assign "featured_media" product.selected_or_first_available_variant.featured_media}}
+{{/if}}
+
+{{assign "video_mute" 0}}
+{{#if section.settings.video_autoplay}}
+  {{assign "video_mute" 1}}
+{{/if}}
+
+{{#with this as |global|}}
+  <product-modal
+    data-video-autoplay="{{ section.settings.video_autoplay }}"
+    data-hidden-video-controls="{{ hidden_video_controls }}"
+    id="ProductModal-{{section.id}}"
+    class="product-media-modal media-modal {{#if (isFalsey global.featured_media)}}js-init-not-selected-variant{{/if}}"
+  >
+    <div class="product-media-modal__dialog" tabindex="-1">
+      <button id="ModalClose-{{section.id}}" type="button" class="product-media-modal__toggle">
+        {{snippet "icon-close"}}
+      </button>
+
+      <div class="product-media-modal__content" role="document" tabindex="0">
+        {{#if global.featured_media}}
+          {{assign "media" global.featured_media}}
+          {{snippet
+            "product-media"
+            section=section
+            media=media
+            loop=section.settings.video_loop
+            variant_image=section.settings.hide_variants
+            image_quality=global.image_quality
+            hidden_video_controls=global.hidden_video_controls
+          }}
+        {{/if}}
+
+        {{#each product.media as |media|}}
+          {{assign "variant_image" false}}
+
+          {{#if global.section.settings.hide_variants}}
+            {{#contains global.variant_images media.src}}
+              {{assign "variant_image" true}}
+            {{/contains}}
+
+            {{#contains global.variant_images media.id}}
+              {{assign "variant_image" true}}
+            {{/contains}}
+          {{/if}}
+
+          {{#if media.id "!=" global.featured_media.id}}
+            {{snippet
+              "product-media"
+              section=global.section
+              media=media
+              loop=global.section.settings.video_loop
+              variant_image=variant_image
+              video_mute=../video_mute
+              image_quality=global.image_quality
+              hidden_video_controls=global.hidden_video_controls
+            }}
+          {{/if}}
+        {{/each}}
+      </div>
+    </div>
+  </product-modal>
+{{/with}}

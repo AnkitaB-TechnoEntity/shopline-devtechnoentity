@@ -1,0 +1,588 @@
+{{#comment}}
+  Renders a product card
+
+  Accepts:
+  - product_data: {Object} Product Item object (optional)
+  - show_secondary_image: {Boolean} Show the secondary image on hover. Default: false (optional)
+  - section_id: {String} The ID of the section that contains this card.
+  - image_ratio: {String} Size of the product image card. Default: 100 (optional)
+  - image_fill_type {String} Product image filling method
+  - desktop_grid_cols: {Number}
+  - mobile_grid_cols: {Number}
+  - lazy_load: {Boolean} Image should be lazy loaded. (optional)
+  - price_show_type: {'lowest_price'|'price_interval'|'from_lowest_price'} Price display method. Default: 'from_lowest_price' (optional)
+  - show_origin_price: {Boolean} Whether to render origin price. Default: true (optional)
+  - theme_settings: {Object} theme settings
+  - position: {String} determines the position of the product image card
+  - image_shape: {'square'|'round'} Image shape. Default: square (optional)
+
+  Usage:
+  {{ snippet 'product-card' }}
+{{/comment}}
+
+
+
+
+
+
+
+{{assign "card_style" theme_settings.product_card_style}}
+{{assign "card_image_padding" theme_settings.product_card_image_padding}}
+{{assign "color_card_background" theme_settings.color_card_background}}
+{{assign "color_card_text" theme_settings.color_card_text}}
+{{#capture "card_background_color"}}
+  {{~#if color_card_background~}}
+    {{theme_settings.color_card_background.red}}, {{theme_settings.color_card_background.green}}, {{theme_settings.color_card_background.blue}}
+  {{~else~}}
+    {{theme_settings.color_image_background.red}}, {{theme_settings.color_image_background.green}}, {{theme_settings.color_image_background.blue}}
+  {{~/if~}}
+{{/capture}}
+{{#capture "card_text_color"}}
+  {{~#if color_card_text~}}
+    {{theme_settings.color_card_text.red}}, {{theme_settings.color_card_text.green}}, {{theme_settings.color_card_text.blue}}
+  {{~else~}}
+    {{theme_settings.color_text.red}}, {{theme_settings.color_text.green}}, {{theme_settings.color_text.blue}}
+  {{~/if~}}
+{{/capture}}
+{{assign "image_ratio" (default image_ratio "100")}}
+{{assign "jump_link" (default product_data.url "javascript:;")}}
+{{assign "color_regex" (toRegex (t "products.general.variant_property_color") flags="i")}}
+{{assign "is_multi_variant" (not product.has_only_default_variant)}}
+{{assign "price_show_type" (default price_show_type theme_settings.product_card_price_show_type)}}
+{{#if price_show_type == "follow_theme_setting"}}
+  {{assign "price_show_type" theme_settings.product_card_price_show_type}}
+{{/if}}
+{{assign "has_color_sku_option" false}}
+{{assign "quick_view_modal_id" (append "quick-view-modal-" product_data.id)}}
+{{assign "quick_add_modal_id" (append "quick-add-modal-" product_data.id)}}
+
+{{#if image_ratio "===" "adapt"}}
+  {{assign
+    "image_ratio"
+    (ternary product_data.featured_media.aspect_ratio (divide 100 product_data.featured_media.aspect_ratio) 100)
+  }}
+{{/if}}
+
+{{assign "image_round" (if image_shape "===" "round")}}
+{{#if image_round}}
+  {{assign "image_ratio" "100"}}
+{{/if}}
+
+{{assign "swatch_slider" false}}
+{{#if settings.enabled_color_swatch and settings.swatch_show_style == "horizontal_slide"}}
+  {{assign "swatch_slider" true}}
+{{/if}}
+
+<div
+  class="product-card-wrapper card card-wrapper
+    product-card-style-{{card_style}}
+    {{#if card_style == 'card'}} global-product-card-border-shadow{{/if}}"
+  data-product-id="{{product_data.id}}"
+  style="--card-image-padding: {{card_image_padding}}px;
+  --color-card-background: {{card_background_color}};
+  --color-card-text: {{card_text_color}};"
+>
+  <div class="card-main">
+    <a class="full-unstyled-link" href="{{#if jump_link}}{{jump_link}}{{else}}javascript:;{{/if}}">
+      <span class="visually-hidden">{{default product_data.title (t "onboarding.product_title")}}</span>
+    </a>
+    <div
+      class="card__inner--wrapper
+        {{#if card_style != 'card'}}global-product-card-border-shadow{{/if}}
+        {{#if image_round}}card__visible{{/if}}"
+      style="{{#if image_round}}--product-card-border-radius:50%;{{/if}}"
+    >
+      <div
+        class="card__inner ratio {{#if image_round}}card__inner--round{{/if}}"
+        style="--ratio-percent: {{image_ratio}}%;
+        --image-fill-type: {{image_fill_type}};
+        --badge-border-radius: {{theme_settings.product_discount_radius}}px;
+        --image-object-position:{{position}};"
+      >
+        {{#capture "object_fit_contain_style_1"}}{{#if image_fill_type == "contain" and product_data.featured_media.aspect_ratio > 1}}height:auto;{{/if}}{{/capture}}
+        {{#capture "object_fit_contain_style_2"}}{{#if image_fill_type == "contain" and product_data.media.[1].aspect_ratio > 1}}height:auto;{{/if}}{{/capture}}
+
+        <a
+          href="{{#if jump_link}}{{jump_link}}{{else}}javascript:;{{/if}}"
+          class="card__media
+            {{#if show_secondary_image}}media--hover-effect{{/if}}
+            {{#if mobile_show_secondary_image}}mobile--media--hover-effect{{/if}}
+            "
+        >
+          {{#if product_data.featured_media}}
+            {{snippet
+              "image"
+              style=object_fit_contain_style_1
+              class="collection-hero__image"
+              data=product_data.featured_media
+              lazy=lazy_load
+              pc_size=(append "1/" desktop_grid_cols)
+              mobile_size=(append "1/" mobile_grid_cols)
+            }}
+            {{#if product_data.media.[1] and show_secondary_image or mobile_show_secondary_image}}
+              {{snippet
+                "image"
+                style=object_fit_contain_style_2
+                class="collection-hero__image"
+                data=product_data.media.[1]
+                pc_size=(append "1/" desktop_grid_cols)
+                mobile_size=(append "1/" mobile_grid_cols)
+              }}
+            {{/if}}
+          {{else}}
+            <div class="placeholder">
+              {{placeholder_svg_tag "image"}}
+            </div>
+          {{/if}}
+        </a>
+
+        {{#unless product_data.available}}
+        <div
+          class="card__badge
+            {{theme_settings.product_discount_position}}
+            sold-out-message"
+        >
+          <span class="body4 fw-bold">
+            {{t "transaction.item.sold_out"}}
+          </span>
+        </div>
+        {{else}}
+        {{assign "discount_price" (minus product_data.compare_at_price product_data.price)}}
+        {{assign
+          "discount_ratio"
+          (round (divide (divided_by (times discount_price 10000) product_data.compare_at_price) 100))
+        }}
+        <div
+          style="{{#if theme_settings.product_discount_style == 'ratio' and discount_ratio <= 0}}display:none;{{/if}}"
+          class="card__badge
+            {{theme_settings.product_discount_position}}
+          "
+        >
+          {{~#and
+            product_data.available
+            (if product_data.compare_at_price ">" product_data.price)
+            theme_settings.product_discount
+          }}
+            <span class="body4 fw-bold save-tag">
+              {{#case theme_settings.product_discount_tag_style}}
+                {{#when "sale"}}
+                  {{t "products.product_list.sale"}}
+                {{else}}
+                  {{#if theme_settings.product_discount_style "===" "number"}}
+                    {{{t
+                      "products.product_list.save"
+                      priceDom=(append
+                        '<span class="notranslate isolate">' (money_with_currency discount_price) "</span>"
+                      )
+                    }}}
+                  {{else}}
+                    {{t "products.product_list.save_ratio" price=discount_ratio}}
+                  {{/if}}
+                {{/when}}
+              {{/case}}
+            </span>
+          {{/and~}}
+        </div>
+        {{/unless}}
+
+        {{assign
+          "enable_pc_center_quick_view"
+          (and
+            theme_settings.enable_quick_view
+            (if theme_settings.product_add_to_cart_pc_position "===" "center")
+            (if theme_settings.product_add_to_cart_pc_style "===" "button")
+          )
+        }}
+        {{assign
+          "enable_pc_icon_quick_view"
+          (and theme_settings.enable_quick_view (if theme_settings.product_add_to_cart_pc_style "===" "icon"))
+        }}
+        {{assign
+          "enable_mb_quick_view_icon"
+          (and theme_settings.enable_quick_view (if theme_settings.product_mobile_quick_add_button_style "===" "icon"))
+        }}
+        {{assign
+          "enable_pc_center_quick_add"
+          (and
+            theme_settings.product_add_to_cart
+            (if theme_settings.product_add_to_cart_pc_position "===" "center")
+            (if theme_settings.product_add_to_cart_pc_style "===" "button")
+          )
+        }}
+        {{assign
+          "enable_pc_icon_quick_add"
+          (and theme_settings.product_add_to_cart (if theme_settings.product_add_to_cart_pc_style "===" "icon"))
+        }}
+        {{assign
+          "enable_mb_quick_add_icon"
+          (and
+            theme_settings.enabled_mobile_product_add_to_cart
+            (if theme_settings.product_mobile_quick_add_button_style "===" "icon")
+          )
+        }}
+        {{#and
+          product_data
+          (or
+            enable_pc_center_quick_view
+            enable_mb_quick_view_icon
+            enable_pc_center_quick_add
+            enable_mb_quick_add_icon
+            enable_pc_icon_quick_view
+            enable_pc_icon_quick_add
+          )
+        }}
+          <div
+            class="card__center-actions
+              {{#if theme_settings.product_add_to_cart_pc_style '===' 'icon'}}has-pc-icon-style{{/if}}"
+          >
+            {{#or enable_pc_center_quick_view enable_mb_quick_view_icon enable_pc_icon_quick_view}}
+              {{#capture "center_quick_view_icon_classes"}}
+                {{~#if enable_pc_icon_quick_view}}display-flex-desktop {{/if~}}
+                {{~#if enable_mb_quick_view_icon}}display-flex-tablet {{/if~}}
+              {{/capture}}
+              {{snippet
+                "product-quick-view-button"
+                id=quick_view_modal_id
+                classes="display-none"
+                button_classes=(ternary enable_pc_center_quick_view "display-flex-desktop" "")
+                icon_classes=center_quick_view_icon_classes
+              }}
+            {{/or}}
+
+            {{#and
+              product_data.available
+              (or enable_pc_center_quick_add enable_mb_quick_add_icon enable_pc_icon_quick_add)
+            }}
+              {{#capture "center_quick_add_icon_classes"}}
+                {{~#if enable_pc_icon_quick_add}}display-flex-desktop {{/if~}}
+                {{~#if enable_mb_quick_add_icon}}display-flex-tablet {{/if~}}
+              {{/capture}}
+              {{snippet
+                "product-quick-add-button"
+                id=quick_add_modal_id
+                classes="display-none"
+                button_classes=(ternary enable_pc_center_quick_add "display-flex-desktop" "")
+                icon_classes=center_quick_add_icon_classes
+              }}
+            {{/and}}
+          </div>
+        {{/and}}
+      </div>
+    </div>
+
+    <div class="card__content" style="--swatch-gap: {{#if theme_settings.swatch_size '==' 18}}6px{{else}}8px{{/if}}">
+      {{#if theme_settings.enabled_color_swatch}}
+        {{#with this as |global|}}
+          {{#each product_data.options_with_values as |option_info|}}
+            {{#if (test option_info.name ../color_regex)}}
+              {{#with global}}
+                {{assign "has_color_sku_option" true}}
+              {{/with}}
+              {{#if ../swatch_slider}}
+                <slider-component>
+              {{else}}
+                <div>
+              {{/if}}
+              {{#if global.theme_settings.swatch_show_style "==" "horizontal_slide"}}
+                <button class="control__arrow-button" name="previous" disabled="disabled">
+                  <div class="control__arrow-button-bg"></div>
+                  {{snippet "icon-arrow"}}
+                </button>
+              {{/if}}
+
+              <ul
+                {{#if global.theme_settings.swatch_show_style "==" "horizontal_slide"}}id="Slider-swatch"{{/if}}
+                class="card__colors
+                  {{global.theme_settings.swatch_style}}
+                  {{#if global.theme_settings.product_card_content_align == 'center'}}card__colors--center{{/if}}
+                  {{#if global.theme_settings.swatch_show_style '==' 'horizontal_slide'}}slider{{/if}}"
+                data-property-number="{{length global.product_data.options}}"
+              >
+                {{#each option_info.values as |option|}}
+                  {{#if global.theme_settings.swatch_show_style "==" "show_one_row"}}
+                    {{#if @index "<" global.theme_settings.swatch_max_show}}
+                      {{#with global}}
+                        {{assign
+                          "current_option_first_sku"
+                          (itemAt
+                            (where global.product_data.variants (append "option" (plus option_info.position 1)) option)
+                            0
+                          )
+                        }}
+                      {{/with}}
+                      <color-swatch
+                        class="color-swatch"
+                        title="{{option}}"
+                        style="--swatch-background-color:{{option}}"
+                        {{#if
+                          (length global.product_data.options)
+                          "<="
+                          2
+                        }}data-variant-id="{{global.current_option_first_sku.id}}"{{/if}}
+                      >
+                        {{#if global.current_option_first_sku.featured_media}}
+                          {{snippet
+                            "image"
+                            data=global.current_option_first_sku.featured_media
+                            pc_size=(append "1/" global.desktop_grid_cols)
+                            mobile_size=(append "1/" global.mobile_grid_cols)
+                            class="display-none"
+                          }}
+                        {{else if global.product_data.featured_media}}
+                          {{snippet
+                            "image"
+                            data=global.product_data.featured_media
+                            pc_size=(append "1/" global.desktop_grid_cols)
+                            mobile_size=(append "1/" global.mobile_grid_cols)
+                            class="display-none"
+                          }}
+                        {{/if}}
+                        <a
+                          class="color-swatch__inner"
+                          href="{{default global.current_option_first_sku.url 'javascript:;'}}"
+                        ><span class="visibility-hidden">{{option}}</span></a>
+                      </color-swatch>
+                    {{/if}}
+                  {{/if}}
+
+                  {{#if global.theme_settings.swatch_show_style "==" "horizontal_slide"}}
+                    {{#with global}}
+                      {{assign
+                        "current_option_first_sku"
+                        (first
+                          (where global.product_data.variants (append "option" (plus option_info.position 1)) option)
+                        )
+                      }}
+                    {{/with}}
+
+                    <li id="Slide-swatch{{add @index 1}}" class="slider__slide">
+                      <color-swatch
+                        class="color-swatch"
+                        title="{{option}}"
+                        style="--swatch-background-color:{{option}}"
+                        {{#if
+                          (length global.product_data.options)
+                          "<="
+                          2
+                        }}data-variant-id="{{global.current_option_first_sku.id}}"{{/if}}
+                      >
+                        {{#if global.current_option_first_sku.featured_media}}
+                          {{snippet
+                            "image"
+                            data=global.current_option_first_sku.featured_media
+                            lazy=true
+                            pc_size=(append "1/" global.desktop_grid_cols)
+                            mobile_size=(append "1/" global.mobile_grid_cols)
+                            class="display-none"
+                          }}
+                        {{else if global.product_data.featured_media}}
+                          {{snippet
+                            "image"
+                            data=global.product_data.featured_media
+                            lazy=true
+                            pc_size=(append "1/" global.desktop_grid_cols)
+                            mobile_size=(append "1/" global.mobile_grid_cols)
+                            class="display-none"
+                          }}
+                        {{/if}}
+                        <a
+                          class="color-swatch__inner"
+                          {{#if global.current_option_first_sku.url}}
+                            href="{{global.current_option_first_sku.url}}"
+                          {{else}}
+                            href="javascript:;"
+                          {{/if}}
+                        ><span class="visibility-hidden">{{option}}</span></a>
+                      </color-swatch>
+                    </li>
+                  {{/if}}
+
+                  {{#if global.theme_settings.swatch_show_style "==" "tiling"}}
+                    {{#with global}}
+                      {{assign
+                        "current_option_first_sku"
+                        (itemAt
+                          (where global.product_data.variants (append "option" (plus option_info.position 1)) option) 0
+                        )
+                      }}
+                    {{/with}}
+                    <color-swatch
+                      class="color-swatch"
+                      title="{{option}}"
+                      style="--swatch-background-color:{{option}}"
+                      {{#if
+                        (length global.product_data.options)
+                        "<="
+                        2
+                      }}data-variant-id="{{global.current_option_first_sku.id}}"{{/if}}
+                    >
+                      {{#if global.current_option_first_sku.featured_media}}
+                        {{snippet
+                          "image"
+                          data=global.current_option_first_sku.featured_media
+                          lazy=true
+                          pc_size=(append "1/" global.desktop_grid_cols)
+                          mobile_size=(append "1/" global.mobile_grid_cols)
+                          class="display-none"
+                        }}
+                      {{else if global.product_data.featured_media}}
+                        {{snippet
+                          "image"
+                          data=global.product_data.featured_media
+                          lazy=true
+                          pc_size=(append "1/" global.desktop_grid_cols)
+                          mobile_size=(append "1/" global.mobile_grid_cols)
+                          class="display-none"
+                        }}
+                      {{/if}}
+                      <a
+                        class="color-swatch__inner"
+                        {{#if global.current_option_first_sku.url}}
+                          href="{{global.current_option_first_sku.url}}"
+                        {{else}}
+                          href="javascript:;"
+                        {{/if}}
+                      ><span class="visibility-hidden">{{option}}</span></a>
+                    </color-swatch>
+                  {{/if}}
+                {{/each}}
+
+                {{#if global.theme_settings.swatch_show_style "==" "show_one_row"}}
+                  {{#gt (length option_info.values) global.theme_settings.swatch_max_show}}
+                    <a
+                      class="color-swatch__remain body3"
+                      {{#if ../product_data.url}}
+                        href="{{../product_data.url}}"
+                      {{else}}
+                        href="javascript:;"
+                      {{/if}}
+                    >
+                      +{{minus (length option_info.values) global.theme_settings.swatch_max_show}}
+                    </a>
+                  {{/gt}}
+                {{/if}}
+              </ul>
+
+              {{#if global.theme_settings.swatch_show_style "==" "horizontal_slide"}}
+                <button class="control__arrow-button" name="next" disabled="disabled">
+                  <div class="control__arrow-button-bg"></div>
+                  {{snippet "icon-arrow"}}
+                </button>
+              {{/if}}
+              {{#if ../swatch_slider}}
+                </slider-component>
+              {{else}}
+                </div>
+              {{/if}}
+            {{/if}}
+          {{/each}}
+        {{/with}}
+      {{/if}}
+
+      <h3
+        class="product__title body3
+          {{theme_settings.product_title_show_type}}
+          {{#unless theme_settings.product_mobile_title_show}}display-none-tablet{{/unless}}
+          {{#unless theme_settings.product_pc_title_show}}display-none-desktop{{/unless}}"
+      >
+        {{#if product_data}}
+          {{product_data.title}}
+        {{else}}
+          {{t "onboarding.product_title"}}
+        {{/if}}
+        {{#and has_color_sku_option theme_settings.enabled_color_swatch}}
+          <span class="color-suffix"></span>
+        {{/and}}
+      </h3>
+
+      <div class="card__content-bottom card__content-bottom-{{theme_settings.product_card_content_align}}">
+        {{snippet
+          "price"
+          product=product_data
+          show_from=(and is_multi_variant (if price_show_type "===" "from_lowest_price"))
+          show_range=(and is_multi_variant (if price_show_type "===" "price_interval"))
+          show_origin=show_origin_price
+        }}
+      </div>
+
+      <div class="card__button"></div>
+    </div>
+  </div>
+
+  {{assign
+    "enable_pc_bottom_quick_view"
+    (and
+      theme_settings.enable_quick_view
+      (if theme_settings.product_add_to_cart_pc_position "===" "under")
+      (if theme_settings.product_add_to_cart_pc_style "===" "button")
+    )
+  }}
+  {{assign
+    "enable_mb_bottom_quick_view"
+    (and theme_settings.enable_quick_view (if theme_settings.product_mobile_quick_add_button_style "===" "button"))
+  }}
+  {{assign
+    "enable_pc_bottom_quick_add"
+    (and
+      theme_settings.product_add_to_cart
+      (if theme_settings.product_add_to_cart_pc_position "===" "under")
+      (if theme_settings.product_add_to_cart_pc_style "===" "button")
+    )
+  }}
+  {{assign
+    "enable_mb_bottom_quick_add"
+    (and
+      theme_settings.enabled_mobile_product_add_to_cart
+      (if theme_settings.product_mobile_quick_add_button_style "===" "button")
+    )
+  }}
+
+  {{#and
+    product_data
+    (or enable_pc_bottom_quick_view enable_mb_bottom_quick_view enable_pc_bottom_quick_add enable_mb_bottom_quick_add)
+  }}
+    <div class="card__bottom-actions">
+      {{#or enable_pc_bottom_quick_view enable_mb_bottom_quick_view}}
+        {{#capture "button_classes"}}
+          {{~#if enable_pc_bottom_quick_view}}display-flex-desktop {{/if~}}
+          {{~#if enable_mb_bottom_quick_view}}display-flex-tablet {{/if~}}
+        {{/capture}}
+        {{snippet
+          "product-quick-view-button"
+          id=quick_view_modal_id
+          classes="display-none"
+          button_classes=button_classes
+        }}
+      {{/or}}
+
+      {{#or enable_pc_bottom_quick_add enable_mb_bottom_quick_add}}
+        {{#capture "button_classes"}}
+          {{~#if enable_pc_bottom_quick_add}}display-flex-desktop {{/if~}}
+          {{~#if enable_mb_bottom_quick_add}}display-flex-tablet {{/if~}}
+        {{/capture}}
+        {{snippet
+          "product-quick-add-button"
+          id=quick_add_modal_id
+          classes="display-none"
+          button_classes=button_classes
+          disabled=(not product_data.available)
+        }}
+      {{/or}}
+    </div>
+  {{else}}
+    <div class="card__bottom-actions--empty-placeholder"></div>
+  {{/and}}
+</div>
+
+{{#if theme_settings.enable_quick_view}}
+  {{snippet
+    "product-quick-modal"
+    custom_tag="product-quick-view-modal"
+    product_data=product_data
+    id=quick_view_modal_id
+  }}
+{{/if}}
+
+{{#or theme_settings.product_add_to_cart theme_settings.enabled_mobile_product_add_to_cart}}
+  {{snippet "product-quick-modal" custom_tag="product-quick-add-modal" product_data=product_data id=quick_add_modal_id}}
+{{/or}}

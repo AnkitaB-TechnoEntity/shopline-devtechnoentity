@@ -1,0 +1,33 @@
+{{#comment}}
+  Render video
+
+  Accepts:
+  - autoplay: {Boolean} Autoplay (optional).
+  - loop: {Boolean} Loop (optional).
+  - muted: {Boolean} Muted (optional).
+
+  Usage:
+  {{snippet "video" video=video external_video=external_video autoplay=section.settings.autoplay loop=section.settings.loop muted=section.settings.muted}}
+{{/comment}}
+
+{{#if (and (isFalsey video) (isTruthy external_video))}}
+  {{#if external_video.host '===' 'youtube' }}
+    <iframe
+      src="https://www.youtube.com/embed/{{external_video.external_id}}?enablejsapi=1&autoplay={{ternary autoplay 1 0}}&loop={{ternary loop 1 0}}&mute={{ternary muted 1 0}}"
+      class="js-youtube"
+      allow="autoplay; encrypted-media"
+      allowfullscreen
+      title="{{ video_alt }}"
+    ></iframe>
+  {{else if external_video.host '===' 'vimeo' }}
+    <iframe
+      src="https://player.vimeo.com/video/{{external_video.external_id}}?autoplay={{ternary autoplay 1 0}}&loop={{ternary loop 1 0}}&muted={{ternary muted 1 0}}"
+      class="js-vimeo"
+      allow="autoplay; encrypted-media"
+      allowfullscreen
+      title="{{ video_alt }}"
+    ></iframe>
+  {{/if}}
+{{else}}
+  {{ video_tag video controls=true controlslist="nodownload" autoplay=autoplay loop=loop muted=muted}}
+{{/if}}

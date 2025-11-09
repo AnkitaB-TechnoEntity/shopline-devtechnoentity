@@ -1,0 +1,19 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-list-collections",
+      "settings": {
+        "sort": "title_asc",
+        "collection_image_ratio": "100",
+        "collection_grid_shape": "square",
+        "collection_fill_type": "cover",
+        "pc_cols": 3,
+        "m_cols": 1,
+        "display_type": "all"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

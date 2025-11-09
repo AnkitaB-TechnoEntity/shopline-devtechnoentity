@@ -1,0 +1,286 @@
+{{snippet "stylesheet" href=(asset_url "section-rich-text.css")}}
+{{snippet "stylesheet" href=(asset_url "component-dropdown-list.css")}}
+<script src="{{asset_url 'component-dropdown-list.js'}}" defer="defer"></script>
+
+{{assign "settings" section.settings}}
+
+{{snippet
+  "section-padding-creator"
+  section_id=section.id
+  padding_top=settings.padding_top
+  padding_bottom=settings.padding_bottom
+}}
+
+<div
+  class="rich-text section-padding
+    text-{{section.settings.text_align}}
+    {{#if settings.color_scheme}}color-scheme-{{settings.color_scheme}}{{/if}}
+    "
+>
+  <div
+    class="page-width
+      {{#unless settings.normal_width}}rich-text__layout--normal-width{{/unless}}
+      {{#unless section.settings.normal_width}}rich-text__wrapper--{{settings.pc_content_position}}{{/unless}}
+      rich-text__blocks"
+  >
+    {{#each section.block_order as |blockId|}}
+      {{#with (lookup ../section.blocks blockId)}}
+        {{#if this.type "==" "heading"}}
+          <h2 {{{shopline_attributes}}} class="rte rich-text__heading {{this.settings.heading_size}}">{{{this.settings.heading}}}</h2>
+        {{/if}}
+        {{#if this.type "==" "text"}}
+          <div class="rte rich-text__text body2" {{{shopline_attributes}}}>
+            {{#if settings.expansion}}
+              <dropdown-list>
+                <div class="rich-text__text-line-wrapper">
+                  <div class="rich-text__text-wrapper">
+                    {{{settings.text}}}
+                  </div>
+                </div>
+                <div class="open-trigger body2">{{t "general.general.more"}}
+                  {{snippet "icon-arrow"}}</div>
+                <div class="close-trigger body2 hidden">{{t "general.general.pack_up"}}
+                  {{snippet "icon-arrow"}}</div>
+              </dropdown-list>
+            {{else}}
+              {{{settings.text}}}
+            {{/if}}
+          </div>
+        {{/if}}
+        {{#if this.type "==" "button"}}
+          <div class="rich-text__buttons" {{{shopline_attributes}}}>
+            {{#if this.settings.button_text}}
+              <a
+                class="button body2 {{#if this.settings.outline_button}}button--secondary{{/if}}"
+                href="{{#if this.settings.button_link}}{{this.settings.button_link}}{{else}}javascript:;{{/if}}"
+              >
+                {{this.settings.button_text}}
+              </a>
+            {{/if}}
+          </div>
+        {{/if}}
+      {{/with}}
+    {{/each}}
+  </div>
+</div>
+
+{{#schema}}
+{
+  "name": "t:sections.rich-text.name",
+  "max_blocks": 3,
+  "class": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "pc_content_position",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:sections.rich-text.settings.pc_content_position.options__0.label"
+        },
+        {
+          "value": "center",
+          "label": "t:sections.rich-text.settings.pc_content_position.options__1.label"
+        },
+        {
+          "value": "right",
+          "label": "t:sections.rich-text.settings.pc_content_position.options__2.label"
+        }
+      ],
+      "default": "center",
+      "label": "t:sections.rich-text.settings.pc_content_position.label",
+      "info": "t:sections.rich-text.settings.pc_content_position.info"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:sections.rich-text.settings.color_scheme.options__0.label"
+        },
+        {
+          "value": "1",
+          "label": "t:sections.rich-text.settings.color_scheme.options__1.label"
+        },
+        {
+          "value": "2",
+          "label": "t:sections.rich-text.settings.color_scheme.options__2.label"
+        },
+        {
+          "value": "3",
+          "label": "t:sections.rich-text.settings.color_scheme.options__3.label"
+        }
+      ],
+      "default": "none",
+      "label": "t:sections.rich-text.settings.color_scheme.label"
+    },
+    {
+      "type": "switch",
+      "id": "normal_width",
+      "default": true,
+      "label": "t:sections.rich-text.settings.normal_width.label"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "t:sections.rich-text.settings.text_align.label",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:sections.rich-text.settings.text_align.options__0.label"
+        },
+        {
+          "value": "center",
+          "label": "t:sections.rich-text.settings.text_align.options__1.label"
+        },
+        {
+          "value": "right",
+          "label": "t:sections.rich-text.settings.text_align.options__2.label"
+        }
+      ]
+    },
+    {
+      "type": "group_header",
+      "label": "t:sections.rich-text.settings.group_header__0.label"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.rich-text.settings.padding_top.label",
+      "default": 60,
+      "max": 100,
+      "min": 0,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.rich-text.settings.padding_bottom.label",
+      "default": 60,
+      "max": 100,
+      "min": 0,
+      "step": 2,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "icon": "title",
+      "limit": 1,
+      "name": "t:sections.rich-text.blocks.heading.name",
+      "settings": [
+        {
+          "id": "heading",
+          "type": "richtext",
+          "default": "",
+          "label": "t:sections.rich-text.blocks.heading.settings.heading.label"
+        },
+        {
+          "id": "heading_size",
+          "type": "select",
+          "options": [
+            {
+              "value": "title5",
+              "label": "t:sections.rich-text.blocks.heading.settings.heading_size.options__0.label"
+            },
+            {
+              "value": "title4",
+              "label": "t:sections.rich-text.blocks.heading.settings.heading_size.options__1.label"
+            },
+            {
+              "value": "title3",
+              "label": "t:sections.rich-text.blocks.heading.settings.heading_size.options__2.label"
+            }
+          ],
+          "default": "title4",
+          "label": "t:sections.rich-text.blocks.heading.settings.heading_size.label"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:sections.rich-text.blocks.text.name",
+      "icon": "paragraph",
+      "limit": 1,
+      "settings": [
+        {
+          "id": "text",
+          "type": "richtext",
+          "default": "<p>A sentence or two introducing your brand, what you sell, and what makes your brand compelling to customers.</p>",
+          "label": "t:sections.rich-text.blocks.text.settings.text.label"
+        },
+        {
+          "id": "expansion",
+          "type": "switch",
+          "label": "t:sections.rich-text.blocks.text.settings.expansion.label",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "button",
+      "name": "t:sections.rich-text.blocks.button.name",
+      "icon": "button",
+      "settings": [
+        {
+          "id": "button_text",
+          "type": "text",
+          "default": "",
+          "label": "t:sections.rich-text.blocks.button.settings.button_text.label"
+        },
+        {
+          "id": "button_link",
+          "type": "url",
+          "label": "t:sections.rich-text.blocks.button.settings.button_link.label"
+        },
+        {
+          "type": "switch",
+          "id": "outline_button",
+          "default": false,
+          "label": "t:sections.rich-text.blocks.button.settings.outline_button.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "category_index": 1,
+      "category": "t:sections.rich-text.presets.presets__0.category",
+      "name": "t:sections.rich-text.presets.presets__0.name",
+      "settings": {
+        "pc_content_position": "center",
+        "color_scheme": "none",
+        "normal_width": true,
+        "padding_top": 60,
+        "padding_bottom": 60
+      },
+      "blocks": [
+        {
+          "type": "heading",
+          "settings": {
+            "heading_size": "title4"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "text": "<p>A sentence or two introducing your brand, what you sell, and what makes your brand compelling to customers.</p>"
+          }
+        },
+        {
+          "type": "button",
+          "settings": {
+            "button_text": "",
+            "button_link": "",
+            "outline_button": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{{/schema}}

@@ -1,0 +1,53 @@
+.navbar {
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.navbar__container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 40px;
+}
+
+@media (max-width: 959px) {
+  .navbar__container {
+    margin-block-end: 20px;
+  }
+}
+
+.navbar__footer {
+  margin-block-start: 40px;
+}
+
+.navbar__item {
+  display: inline-block;
+  opacity: 0.4;
+}
+
+.navbar__item + .navbar__item {
+  margin-inline-start: 40px;
+}
+
+.navbar__item.active {
+  opacity: 1;
+  border-block-end: 2px solid rgb(var(--color-text));
+}
+
+@media (max-width: 959px) {
+  .navbar__item + .navbar__item {
+    margin-inline-start: 24px;
+  }
+
+  .navbar__item.active {
+    border-block-end: 1px solid rgb(var(--color-text));
+  }
+}
+
+/* The ipad end responds to the mobile end in vertical screen */
+
+/* @custom-media --tablet (max-width: 959px); */
+
+/* @custom-media --gt-mobile (min-width: 751px); */
+
+/* detectingScreen need to consider the configuration of the tablet */

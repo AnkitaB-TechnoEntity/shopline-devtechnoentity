@@ -1,0 +1,278 @@
+.customer {
+  max-width: 430px;
+  margin: 0 auto;
+}
+
+.customer h1 {
+  text-transform: uppercase;
+}
+
+.customer .submit {
+  width: 100%;
+  text-transform: capitalize;
+}
+
+.customer .verifycode-button {
+  text-decoration: none;
+}
+
+.customer-form-title {
+  margin-block-end: 40px;
+}
+
+@media (max-width: 959px) {
+  .customer-form-title {
+    margin-block-end: 30px;
+  }
+}
+
+.customer-form-hint {
+  margin-block-end: 40px;
+}
+
+@media (max-width: 959px) {
+  .customer-form-hint {
+    margin-block-end: 20px;
+  }
+}
+
+@media (max-width: 959px) {
+  .customer {
+    padding: 40px 20px;
+    width: 100%;
+  }
+}
+
+.customer .tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-block-end: 32px;
+  gap: 40px;
+}
+
+.customer .tab a {
+  width: 50%;
+  color: rgb(var(--color-light-text));
+}
+
+.customer .tab a:first-child {
+  position: relative;
+  text-align: end;
+}
+
+.customer .tab a:first-child::after {
+  content: " ";
+  height: 10px;
+  width: 1px;
+  position: absolute;
+  inset-inline-end: -20px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  background-color: rgb(var(--color-entry-line));
+}
+
+.customer .tab > a {
+  cursor: pointer;
+}
+
+.customer .tab .active {
+  color: rgb(var(--color-text));
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.customer #customer-error-message {
+  color: #f04949;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 140%;
+}
+
+.customer #customer-error-message:not(:empty) {
+  margin-block-end: 20px;
+}
+
+.customer .actions {
+  padding-block-start: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.customer .actions a,
+.customer .actions .body4 {
+  padding: 0;
+  color: rgba(var(--color-text));
+  cursor: pointer;
+}
+
+.customer .actions a {
+  text-underline-offset: 0;
+  text-decoration: underline;
+}
+
+.customer .actions a:hover {
+  text-decoration: none;
+}
+
+.customer .backToSignIn {
+  text-align: center;
+  padding-block-start: 40px;
+}
+
+.customer .sign-up__company-register {
+  text-align: center;
+  padding-block-start: 48px;
+}
+
+.customer .field[data-type="mobile"] .field__suffix {
+  padding-block: 0;
+}
+
+.customer .country-select {
+  padding: 0;
+}
+
+.customer .country-select-wrapper {
+  display: flex;
+  padding-inline-start: 8px;
+  position: relative;
+}
+
+.customer .country-select-wrapper .country-select {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+}
+
+.customer .country-select-wrapper .country-select-trigger {
+  padding-inline-start: 16px;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.customer .country-select-wrapper .country-select-trigger span {
+  color: rgb(var(--color-text));
+  padding-inline-end: 4px;
+}
+
+.customer .country-select-wrapper .country-select-trigger::before {
+  border-inline-start: 1px solid rgb(var(--color-entry-line));
+  content: " ";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  height: 100%;
+}
+
+.customer.forgot .customer-form-title {
+  margin-block-end: 10px;
+}
+
+@media (max-width: 959px) {
+  .customer.forgot .customer-form-title {
+    margin-block-end: 8px;
+  }
+}
+
+.customer.forgot .description {
+  text-align: center;
+  margin-block-end: 40px;
+}
+
+@media (max-width: 959px) {
+  .customer.forgot .description {
+    margin-block-end: 30px;
+  }
+}
+
+.customer.forgot .description {
+  text-align: center;
+  margin-block-end: 40px;
+}
+
+@media (max-width: 959px) {
+  .customer.forgot .description {
+    margin-block-end: 30px;
+  }
+}
+
+.customer.forgot .backToSignIn {
+  padding-block-start: 20px;
+}
+
+@media (max-width: 959px) {
+  .customer.forgot .backToSignIn {
+    padding-block-start: 16px;
+  }
+}
+
+.customer-third-login {
+  margin-block-start: 28px;
+}
+
+.customer-third-login .customer-third-login__desc {
+  position: relative;
+  width: 100%;
+  text-align: center;
+  margin-block-end: 26px;
+}
+
+.customer-third-login .customer-third-login__desc::before {
+  position: absolute;
+  width: 100%;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  display: block;
+  content: "";
+  border-block-start: 1px solid rgb(var(--color-entry-line));
+}
+
+.customer-third-login .customer-third-login__desc span {
+  display: inline-block;
+  padding: 0 20px;
+  position: relative;
+  background-color: rgb(var(--color-page-background));
+}
+
+.customer-third-login .customer-third-login__btns {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.customer-third-login .customer-third-login__btns #third-login-container a {
+  display: inline-block;
+  margin: 0 12px;
+}
+
+.customer tool-tip[tip-position="bottom"] {
+  inset-block-start: calc(100% + var(--tt-p-block));
+}
+
+.customer tool-tip[tip-position="bottom"]:after {
+  inset-inline-start: calc(50% - 10px);
+}
+
+@media (max-width: 959px) {
+  .customer tool-tip[tip-position="bottom"] {
+    --tt-x: 0;
+    inset-inline-start: -10px !important;
+  }
+  .customer tool-tip[tip-position="bottom"]:after {
+    inset-inline-start: 10px;
+  }
+}
+
+/* The ipad end responds to the mobile end in vertical screen */
+
+/* @custom-media --tablet (max-width: 959px); */
+
+/* @custom-media --gt-mobile (min-width: 751px); */
+
+/* detectingScreen need to consider the configuration of the tablet */

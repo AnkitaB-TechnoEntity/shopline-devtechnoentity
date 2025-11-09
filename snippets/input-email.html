@@ -1,0 +1,36 @@
+{{#comment}}
+
+  Accepts:
+  - input_title: {String} title. (optional)
+  - input_class: {String} class. (optional)
+  - input_id: {String} id. (optional)
+  - input_name: {String} name. (optional)
+  - input_placeholder: {String} placeholder. (optional)
+  - input_spellcheck: {String} spellcheck. (optional)
+  - input_autocomplete: {String} autocomplete. (optional)
+  - input_autocapitalize: {String} autocapitalize. (optional)
+  - input_autocorrect: {String} autocorrect. (optional)
+  - input_autocorrect: {String} autocorrect. (optional)
+  - input_value: {String} value. (optional)
+  - input_required: {Boolean} required. (optional)
+  - input_disabled: {Boolean} disabled. (optional)
+
+{{/comment}}
+
+<input
+  type="email"
+  title='{{ternary (if input_title) input_title (t "general.general.email_tip")}}'
+  pattern="^[a-zA-Z0-9+._\-]{1,50}@[a-zA-Z0-9_\-]+\.([\.]?[a-zA-Z0-9_\-]+){1,5}$"
+  class="{{input_class}}"
+  id="{{input_id}}"
+  name="{{input_name}}"
+  placeholder="{{input_placeholder}}"
+  
+  {{#if input_spellcheck}}spellcheck="{{input_spellcheck}}"{{/if}}
+  {{#if input_autocomplete}}autocomplete="{{input_autocomplete}}"{{/if}}
+  {{#if input_autocapitalize}}autocapitalize="{{input_autocapitalize}}"{{/if}}
+  {{#if input_autocorrect}}autocorrect="{{input_autocorrect}}"{{/if}}
+  {{#if input_required}}required{{/if}}
+  {{#if input_disabled}}disabled{{/if}}
+  {{#if input_value}}value="{{input_value}}"{{/if}}  
+/>

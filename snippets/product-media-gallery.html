@@ -1,0 +1,329 @@
+{{#comment}}
+  Renders a product media gallery. Should be used with 'media-gallery/index.js'
+  Also see 'product-media-modal'
+
+  Accepts:
+  - product: {Object} Product Handlebars object
+  - variant_images: {Array} Product images associated with a variant
+  - is_duplicate: {Boolean} Prevents rendering uneeded elements and duplicate ids for subsequent instances (optional)
+  - pc_magnifier_type: {click|hover} Commodity amplifier trigger method
+  - image_quality: {Number} Image compression ratio (optional) default 80.
+  - magnifier_interactive_type: {mode_1|mode_2 } Default: mode_1
+  - youtube_control: {Number} Enable YouTube controls (optional)
+  - youtube_show_playlist: {Number} Enable YouTube playlist (optional)
+  - hidden_video_controls: {Boolean} Hide video controls (optional)
+
+  Usage:
+  {{snippet 'product-media-gallery'}}
+{{/comment}}
+
+
+
+{{assign "hide_variants" (default section.settings.hide_variants false)}}
+{{assign "default_selected_variant" (default section.settings.default_selected_variant true)}}
+{{assign "is_selected_variant" product.selected_variant}}
+
+{{assign "media_count" product.media.length}}
+
+{{assign "featured_variant" ""}}
+{{assign "featured_media" ""}}
+{{#if (or default_selected_variant is_selected_variant)}}
+  {{assign "featured_variant" product.selected_or_first_available_variant}}
+  {{assign "featured_media" product.selected_or_first_available_variant.featured_media}}
+{{/if}}
+{{assign "youtube_control" (default youtube_control 1)}}
+{{assign "youtube_show_playlist" (default youtube_show_playlist 1)}}
+
+{{#and hide_variants featured_variant (if media_count ">" 1) (if variant_images.length ">" 0)}}
+  {{#if featured_media}}
+    {{assign "media_count" (plus (minus media_count variant_images.length) 1)}}
+  {{else}}
+    {{#comment}}
+      If the first media image is a variant image, it will be displayed on the page.
+    {{/comment}}
+    {{#contains variant_images product.featured_media.src}}
+      {{assign "media_count" (plus (minus media_count variant_images.length) 1)}}
+    {{else}}
+      {{assign "media_count" (minus media_count variant_images.length)}}
+    {{/contains}}
+  {{/if}}
+{{/and}}
+
+{{assign "media_width" 0.65}}
+
+{{#if section.settings.product_image_size "large"}}
+  {{assign "media_width" 0.65}}
+{{else if section.settings.product_image_size "medium"}}
+  {{assign "media_width" 0.55}}
+{{else if section.settings.product_image_size "small"}}
+  {{assign "media_width" 0.45}}
+{{/if}}
+
+{{assign "id_append" ""}}
+
+{{#if is_duplicate}}
+  {{assign "id_append" "-duplicate"}}
+{{/if}}
+
+{{assign "video_mute" 0}}
+{{#if section.settings.video_autoplay}}
+  {{assign "video_mute" 1}}
+{{/if}}
+
+{{assign "product_image_pc_thumbnail_position" (default section.settings.product_image_pc_thumbnail_position "bottom")}}
+{{assign "product_mobile_image_switch_style" (default section.settings.product_mobile_image_switch_style "number")}}
+{{assign "product_thumbnail_image_size" (default section.settings.product_thumbnail_image_size "medium")}}
+{{assign "product_mobile_thumbnail_image_size" (default section.settings.product_mobile_thumbnail_image_size "medium")}}
+
+{{assign "pc_style" section.settings.product_image_pc_show_style}}
+{{assign "pc_need_thumbnail" (or (if pc_style "==" "thumbnail_flatten") (if pc_style "==" "carousel"))}}
+{{assign "need_move_first_image" (if featured_media and (if (not pc_need_thumbnail) or hide_variants))}}
+{{assign "mobile_thumbnail_show" (if section.settings.product_mobile_thumbnail_image_hide "==" "show")}}
+
+{{#with this as |global|}}
+  <media-gallery
+    data-section-id="{{section.id}}"
+    id="MediaGallery-{{section.id}}{{id_append}}"
+    class="{{#if section.settings.product_info_sticky}}product__column-sticky{{/if}}
+      {{#if (size product.media) '==' 0}}product__media--empty{{/if}}
+      {{#if (isFalsey global.featured_variant)}}js-init-not-selected-variant{{/if}}"
+    data-desktop-layout="{{section.settings.product_image_pc_show_style}}"
+    data-video-autoplay="{{section.settings.video_autoplay}}"
+    data-hidden-video-controls="{{hidden_video_controls}}"
+    data-desktop-thumbnail-position="{{product_image_pc_thumbnail_position}}"
+    data-hide-variants="{{hide_variants}}"
+    data-pagination-type="{{product_mobile_image_switch_style}}"
+  >
+    <div
+      class="product__thumbnail-slider-group
+        product__thumbnail--{{product_image_pc_thumbnail_position}}
+        product__thumbnail--{{product_thumbnail_image_size}}
+        product__mobile-thumbnail--{{product_mobile_thumbnail_image_size}}"
+    >
+      
+      <slider-component id="GalleryViewer-{{section.id}}{{id_append}}" class="thumbnail-preview slider-mobile-gutter">
+        <ul
+          id="Slider-Gallery-{{section.id}}{{id_append}}"
+          class="product__media-list contains-media grid grid--peek list-unstyled slider slider--mobile"
+        >
+          {{#if global.need_move_first_image}}
+
+            <li
+              id="Slide-{{section.id}}-{{global.featured_media.id}}{{id_append}}"
+              class="product__media-item slider__slide is-active
+                {{#if global.hide_variants}}{{#contains global.variant_images global.featured_media.src}} product__media-item--variant{{/contains}}{{/if}}"
+              data-media-id="{{section.id}}-{{global.featured_media.id}}"
+            >
+              {{snippet
+                "product-thumbnail"
+                media=global.featured_media
+                media_count=media_count
+                desktop_layout=section.settings.product_image_pc_show_style
+                mobile_layout=section.settings.product_image_mobile_show_style
+                image_ratio=section.settings.gallery_image_ratio
+                loop=section.settings.video_loop
+                modal_id=section.id
+                media_width=media_width
+                lazy_load=false
+                pc_magnifier_type=pc_magnifier_type
+                magnifier_interactive_type=magnifier_interactive_type
+                video_mute=video_mute
+                image_quality=image_quality
+                product_image_fill_type=section.settings.product_image_fill_type
+                product_mobile_image_fill_type=section.settings.product_mobile_image_fill_type
+                youtube_control=youtube_control
+                youtube_show_playlist=youtube_show_playlist
+                hidden_video_controls=hidden_video_controls
+              }}
+            </li>
+          {{else if (size product.media) "==" 0}}
+            <li class="product__media-item slider__slide is-active">
+              <div class="placeholder">
+                {{placeholder_svg_tag "image" "product-image-placeholder"}}
+              </div>
+            </li>
+          {{/if}}
+
+          {{#each product.media as |media|}}
+            {{#not (if global.need_move_first_image and (if media.id == global.featured_media.id))}}
+              <li
+                id="Slide-{{global.section.id}}-{{media.id}}{{global.id_append}}"
+                class="product__media-item slider__slide
+                  {{#if (if media.id == global.featured_media.id) or (if (not global.featured_media) and @index == 0)}} is-active{{/if}}
+                  {{#if global.hide_variants}}
+                    {{#contains global.variant_images media.src}} product__media-item--variant{{/contains}}
+                  {{/if}}
+                  "
+                data-media-id="{{global.section.id}}-{{media.id}}"
+              >
+                {{snippet
+                  "product-thumbnail"
+                  media=media
+                  media_count=media_count
+                  desktop_layout=global.section.settings.product_image_pc_show_style
+                  mobile_layout=global.section.settings.product_image_mobile_show_style
+                  image_ratio=global.section.settings.gallery_image_ratio
+                  loop=global.section.settings.video_loop
+                  modal_id=global.section.id
+                  media_width=global.media_width
+                  pc_magnifier_type=../pc_magnifier_type
+                  magnifier_interactive_type=../magnifier_interactive_type
+                  video_mute=../video_mute
+                  image_quality=global.image_quality
+                  product_image_fill_type=global.section.settings.product_image_fill_type
+                  product_mobile_image_fill_type=global.section.settings.product_mobile_image_fill_type
+                  hidden_video_controls=global.hidden_video_controls
+                }}
+              </li>
+            {{/not}}
+          {{/each}}
+        </ul>
+        {{#unless is_duplicate}}
+          <div class="display-none-desktop">
+            {{snippet
+              "slider-button"
+              variant_images=variant_images
+              media_count=media_count
+              product_mobile_image_switch_style=product_mobile_image_switch_style
+              media=product.media
+              product_image_mobile_show_style=global.section.settings.product_image_mobile_show_style
+              product_mobile_thumbnail_image_hide=global.section.settings.product_mobile_thumbnail_image_hide
+            }}
+          </div>
+        {{/unless}}
+      </slider-component>
+
+      
+      {{#if (and (if media_count ">" 0) (or global.pc_need_thumbnail global.mobile_thumbnail_show))}}
+        <slider-component
+          id="GalleryThumbnails-{{section.id}}{{id_append}}"
+          pc-direction="{{#if product_image_pc_thumbnail_position '===' 'aside'}}vertical{{else}}horizontal{{/if}}"
+          class="thumbnail-slider slider-mobile-gutter
+            {{#unless global.pc_need_thumbnail}}display-none-desktop{{/unless}}{{#unless global.mobile_thumbnail_show}} display-none-tablet{{/unless}}"
+        >
+          <button
+            type="button"
+            class="slider-button slider-button--prev display-none-tablet {{#if media_count '<=' 4}}display-none{{/if}}"
+            name="previous"
+            data-step="3"
+          >
+            {{snippet "icon-arrow"}}
+          </button>
+          <ul
+            id="Slider-Thumbnails-{{section.id}}{{id_append}}"
+            class="thumbnail-list
+              thumbnail-list--{{global.pc_style}}
+              list-unstyled slider slider--mobile
+              {{#if global.pc_need_thumbnail}}thumbnail-list-grid{{/if}}"
+          >
+            {{~#capture "sizes"~}}
+              (min-width: {{settings.page_width}}px) calc(({{round (times (minus settings.page_width 100) media_width)}} - 40px) / 4),
+              (min-width: 990px) calc(({{times media_width 100}}vw - 40px) / 4),
+              (min-width: 750px) calc((100vw - 150px) / 8),
+              calc((100vw - 80px) / 3)
+            {{~/capture~}}
+
+            {{#if global.hide_variants and global.featured_media}}
+              <li
+                id="Slide-Thumbnails-{{section.id}}-0{{id_append}}"
+                class="thumbnail-list__item
+                  slider__slide{{#contains variant_images global.featured_media.src}} thumbnail-list_item--variant{{/contains}}"
+                data-target="{{section.id}}-{{global.featured_media.id}}"
+              >
+                {{~#capture "thumbnail_id"~}}
+                  Thumbnail-{{section.id}}-0{{id_append}}
+                {{~/capture~}}
+                {{assign "available_media_image" null}}
+
+                {{#if
+                  (and
+                    (hasOwn global.featured_media.preview_image "src")
+                    (isTruthy global.featured_media.preview_image.src)
+                  )
+                }}
+                  {{assign "available_media_image" global.featured_media.preview_image}}
+                {{else if (and (hasOwn global.featured_media "src") (isTruthy global.featured_media.src))}}
+                  {{assign "available_media_image" global.featured_media}}
+                {{/if}}
+
+                <button
+                  class="thumbnail
+                    {{#if (gte (toFloat available_media_image.aspect_ratio) 1)}}thumbnail--wide{{else}}thumbnail--narrow{{/if}}"
+                  data-current="true"
+                >
+                  {{image_tag
+                    (image_url available_media_image width=624 quality=global.image_quality)
+                    loading=lazy
+                    sizes=sizes
+                    widths="74, 104, 162, 208, 324, 416, 624"
+                    id=thumbnail_id
+                    alt=global.featured_media.alt
+                  }}
+                </button>
+              </li>
+            {{/if}}
+            {{#each product.media as |media|}}
+              {{#with global}}
+                {{#not (if hide_variants and (if media.id == featured_media.id))}}
+                  {{assign "index" (plus @index 1)}}
+                  <li
+                    id="Slide-Thumbnails-{{section.id}}-{{index}}{{id_append}}"
+                    class="thumbnail-list__item slider__slide
+                      {{#if (if media.id == featured_media.id) or (if (not featured_media) and @index == 0)}} is-active{{/if}}
+                      {{#if hide_variants}}{{#contains variant_images media.src}} thumbnail-list_item--variant{{/contains}}{{/if}}"
+                    data-target="{{section.id}}-{{media.id}}"
+                  >
+                    {{#if (or (if media.media_type "==" "video") (if media.media_type "==" "external_video"))}}
+                      <span class="thumbnail__badge">
+                        {{snippet "icon-play"}}
+                      </span>
+                    {{/if}}
+
+                    {{~#capture "thumbnail_id"~}}
+                      Thumbnail-{{section.id}}-{{index}}{{id_append}}
+                    {{~/capture~}}
+                    {{assign "available_media_image2" null}}
+
+                    {{#if (and (hasOwn media.preview_image "src") (isTruthy media.preview_image.src))}}
+                      {{assign "available_media_image2" media.preview_image}}
+                    {{else if (and (hasOwn media "src") (isTruthy media.src))}}
+                      {{assign "available_media_image2" media}}
+                    {{/if}}
+                    <button
+                      class="thumbnail
+                        {{#if (gte (toFloat available_media_image2.aspect_ratio) 1)}}thumbnail--wide{{else}}thumbnail--narrow{{/if}}"
+                      {{#if global.featured_media}}
+                        {{#if media.id "==" global.featured_media.id}}
+                          data-current="true"
+                        {{/if}}
+                      {{else}}
+                        {{#if @index "==" 0}}data-current="true"{{/if}}
+                      {{/if}}
+                    >
+                      {{image_tag
+                        (image_url available_media_image2 width=624 quality=global.image_quality)
+                        loading=lazy
+                        sizes=sizes
+                        widths="74, 104, 162, 208, 324, 416, 624"
+                        id=thumbnail_id
+                        alt=media.alt
+                      }}
+                    </button>
+                  </li>
+                {{/not}}
+              {{/with}}
+            {{/each}}
+          </ul>
+          <button
+            type="button"
+            class="slider-button slider-button--next display-none-tablet {{#if media_count '<=' 4}}display-none{{/if}}"
+            name="next"
+            data-step="3"
+          >
+            {{snippet "icon-arrow"}}
+          </button>
+        </slider-component>
+      {{/if}}
+    </div>
+  </media-gallery>
+{{/with}}

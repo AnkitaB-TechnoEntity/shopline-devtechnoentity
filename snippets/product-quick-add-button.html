@@ -1,0 +1,20 @@
+
+
+<div class="product-quick-add-button">
+  <modal-opener class="{{classes}} {{button_classes}}" data-modal="#quick-add-modal-{{product_data.id}}">
+    <button
+      class="quick-modal__opener quick-modal__opener--button button button--full-width"
+      {{#if disabled}}disabled{{/if}}
+    >
+      <span>{{t "products.product_list.add_to_cart"}}</span>
+      {{snippet "loading-overlay-spinner"}}
+    </button>
+  </modal-opener>
+
+  <modal-opener class="{{classes}} {{icon_classes}}" data-modal="#quick-add-modal-{{product_data.id}}">
+    <button class="quick-modal__opener quick-modal__opener--icon" {{#if disabled}}disabled{{/if}}>
+      <i class="loading-hidden">{{snippet "icon-quick-add"}}</i>
+      {{snippet "loading-overlay-spinner"}}
+    </button>
+  </modal-opener>
+</div>

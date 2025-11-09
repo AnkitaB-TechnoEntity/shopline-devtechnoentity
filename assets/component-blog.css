@@ -1,0 +1,192 @@
+.simple-blog {
+  align-items: flex-start;
+}
+[data-type_title_text_align="left"] .simple-blog {
+  text-align: start;
+}
+[data-type_title_text_align="center"] .simple-blog {
+  text-align: center;
+}
+[data-type_title_text_align="right"] .simple-blog {
+  text-align: end;
+}
+.simple-blog__title-wrap {
+  display: inline-block;
+}
+.simple-blog__title {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  display: -webkit-box;
+  overflow: hidden;
+}
+.simple-blog__extra-info {
+  align-items: center;
+  display: flex;
+  margin-block: 10px 12px;
+}
+.simple-blog__extra-info .text {
+  max-width: calc(50% - 25px);
+  opacity: 0.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.simple-blog__extra-info .separator {
+  color: rgba(var(--color-text));
+  margin-inline: 15px;
+  font-size: 25px;
+  line-height: 20px;
+  overflow: hidden;
+}
+.simple-blog__extra-info :first-child {
+  text-align: end;
+}
+.simple-blog__extra-info :last-child {
+  text-align: inherit;
+}
+.simple-blog__extra-info .separator + span {
+  text-align: start;
+}
+.simple-blog__image-wrapper {
+  display: block;
+  margin-block-end: 20px;
+  overflow: hidden;
+  width: 100%;
+  background-color: rgba(var(--color-image-background));
+  padding: var(--card-image-padding, 0px);
+}
+.simple-blog__image-box {
+  width: 100%;
+  position: relative;
+  border-radius: calc(
+    var(--blog-card-border-radius) - var(--blog-card-border-thickness)
+  );
+  overflow: hidden;
+}
+.simple-blog.blog-card-style-card {
+  height: 100%;
+  background-color: rgba(var(--color-card-background));
+}
+.simple-blog.blog-card-style-card .simple-blog__image-wrapper {
+  background-color: transparent;
+}
+.simple-blog.blog-card-style-card .simple-blog__image-box {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.simple-blog.blog-card-style-card .simple-blog__main {
+  padding: 0 8px 8px 8px;
+  color: rgba(var(--color-card-text));
+}
+.simple-blog.blog-card-style-card .simple-blog__main a {
+  color: rgba(var(--color-card-text));
+}
+.simple-blog__main.simple-blog__main--center {
+  text-align: center;
+}
+.simple-blog__main.simple-blog__main--center .simple-blog__extra-info {
+  justify-content: center;
+}
+.simple-blog__image-box .simple-blog__image {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--media-border-radius-outset);
+}
+.simple-blog__empty-img {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  align-items: center;
+  background-color: rgb(var(--color-image-background));
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+.simple-blog__empty-img svg {
+  width: 100%;
+  height: 100%;
+  background-color: rgb(var(--color-image-background));
+}
+.simple-blog__image {
+  position: relative;
+}
+@media (max-width: 959px) {
+  .simple-blog__main {
+    padding: 0 10px;
+  }
+}
+.simple-blog__info {
+  flex: 1 0 0;
+}
+.simple-blog__description {
+  cursor: pointer;
+  margin: 0;
+  margin-block-start: 10px;
+  word-break: break-word;
+}
+@media (min-width: 960px) {
+  .simple-blog__description {
+    margin: 0;
+    margin-block-start: 12px;
+  }
+
+  .simple-blog__title {
+    font-size: calc(var(--title-font-size) * 1.2 * 0.6);
+  }
+}
+.simple-blog__tags {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  display: -webkit-box;
+  margin-block-start: 10px;
+  overflow: hidden;
+  word-break: break-all;
+}
+.simple-blog__image-large {
+  padding-block-end: 86%;
+}
+.simple-blog__image-medium,
+.simple-blog__noimage-auto {
+  padding-block-end: 56%;
+}
+.simple-blog__image-small {
+  padding-block-end: 26%;
+}
+.simple-blog__image-auto .simple-blog__image {
+  position: relative;
+}
+.simple-blog__image-1_1 {
+  padding-block-end: 100%;
+}
+.simple-blog__image-4_3 {
+  padding-block-end: 75%;
+}
+.simple-blog__image-3_2 {
+  padding-block-end: 66.66%;
+}
+.simple-blog__image-16_9 {
+  padding-block-end: 56.25%;
+}
+@media (max-width: 959px) {
+  .simple-blog__image-wrapper {
+    margin-block-end: 12px;
+  }
+
+  .simple-blog__extra-info {
+    margin-block-end: 0;
+  }
+
+  .simple-blog__title {
+    text-decoration: underline;
+    font-size: calc(var(--title-font-size) * 0.733333 * 0.6);
+  }
+}
+/* The ipad end responds to the mobile end in vertical screen */
+/* @custom-media --tablet (max-width: 959px); */
+/* @custom-media --gt-mobile (min-width: 751px); */
+/* detectingScreen need to consider the configuration of the tablet */

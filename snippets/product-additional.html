@@ -1,0 +1,43 @@
+{{assign "section_id" section.id}}
+{{assign "title" (get (append "title_" index) block.settings)}}
+{{assign "description" (get (append "description_" index) block.settings)}}
+{{assign "enabled_fold" (get (append "enabled_fold_" index) block.settings)}}
+{{assign "icon" (get (append "icon_" index) block.settings)}}
+{{assign "image" (get (append "image_" index) block.settings)}}
+{{assign "custom_page" (get (append "custom_page_" index) block.settings)}}
+
+{{#or title (if icon "!=" "none") image description custom_page}}
+  <accordion-component class="product__info-item accordion product__details-wrapper" {{{shopline_attributes}}}>
+    <details
+      id="Details-{{block.id}}-{{section_id}}"
+      class="product__details-container"
+      {{#if (isFalsey enabled_fold)}}open{{/if}}
+    >
+      <summary id="Summary-{{block.id}}-{{section_id}}">
+        {{#if image}}
+          {{snippet "image" class="product-additional__image" data=image}}
+        {{else}}
+          {{snippet "icon-select" icon=icon}}
+        {{/if}}
+        <h3 class="accordion__title body2 fw-bold">
+          {{title}}
+        </h3>
+        {{snippet "icon-arrow"}}
+      </summary>
+      {{#if enabled_fold}}
+        <template>
+      {{/if}}
+      <div class="accordion__content rte body3" id="CollapsibleAccordion-{{id}}-{{section_id}}">
+        <div class="product-additional--description">
+          {{{description}}}
+        </div>
+        <div class="product-additional--custom-page">
+          {{{custom_page.content}}}
+        </div>
+      </div>
+      {{#if enabled_fold}}
+        </template>
+      {{/if}}
+    </details>
+  </accordion-component>
+{{/or}}

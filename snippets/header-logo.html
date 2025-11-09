@@ -1,0 +1,26 @@
+
+
+{{assign "page_type" template.name}}
+{{assign "pc_logo_width" section.settings.desktop_logo_width}}
+{{assign "mobile_logo_width" section.settings.mobile_logo_width}}
+
+<{{#if page_type "===" "index"}}h1{{else}}div{{/if}} class="title2 header__heading">
+  <a
+    class="header__heading-link"
+    style="--header-logo-pc-width: {{pc_logo_width}}px; --header-logo-mobile-width: {{mobile_logo_width}}px;"
+    href="{{routes.root_url}}"
+  >
+    {{#if section.settings.logo}}
+      {{snippet
+        "image"
+        class="header__heading-logo header__heading-logo--nomal"
+        data=section.settings.logo
+        pc_size=(append pc_logo_width "px")
+        mobile_size=(append mobile_logo_width "px")
+        alt=(default settings.logo.alt shop.name)
+      }}
+    {{else}}
+      <span>{{shop.name}}</span>
+    {{/if}}
+  </a>
+</{{#if page_type "===" "index"}}h1{{else}}div{{/if}}>
